@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4e7da">
+<title>你适合经营哪种小生意？</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4e7da;color:#402a20;font:16px/1.6 sans-serif}
+main{width:min(680px,100% - 32px);margin:clamp(20px,7vh,76px) auto}
+article{background:#fffaf3;border:1px solid #dec6b0;border-radius:28px;padding:clamp(20px,6vw,48px);box-shadow:0 16px 50px #6f402018}
+h1,h2,h3,p{margin:0 0 14px}
+h1{font-size:clamp(32px,7vw,56px);line-height:1.18;letter-spacing:-.05em}
+h2{font-size:clamp(24px,5vw,32px);line-height:1.32}
+.muted{color:#735746;font-size:14px}
+.cover{height:clamp(160px,34vw,236px);position:relative;overflow:hidden;background:radial-gradient(circle,#fff5e74f 2px,transparent 3px) 0 0/20px 20px,#dfb998;border-radius:20px;margin-bottom:24px;display:grid;place-items:center}
+.shop{width:154px;height:126px;position:relative;margin-top:10px;border:5px solid #8c5137;border-radius:16px;background:#fff0d9;box-shadow:8px 9px #a467493d}
+.awning{position:absolute;top:-12px;left:-16px;right:-16px;height:44px;background:repeating-linear-gradient(90deg,#a95f41 0 23px,#fff1de 23px 46px);border:4px solid #8c5137;border-radius:19px 19px 11px 11px}
+.shop::before,.shop::after{content:"";position:absolute;bottom:0;border:4px solid #8c5137;background:#d9a47f}
+.shop::before{width:36px;height:64px;left:20px;border-radius:20px 20px 0 0;border-bottom:0}
+.shop::after{width:44px;height:38px;right:17px;bottom:24px;border-radius:9px;background:#f2d59a}
+.cover-sticker,.result-sticker{display:grid;place-items:center;border:3px solid #fffaf3;background:#f3ddc8;box-shadow:3px 5px #7d493325;line-height:1}
+.cover-sticker{position:absolute;width:clamp(43px,12vw,68px);aspect-ratio:1;border-radius:20px;font-size:clamp(22px,6vw,36px)}
+.cover-sticker:first-child{left:8%;top:18%;transform:rotate(-15deg)}
+.cover-sticker:last-child{right:8%;bottom:15%;transform:rotate(13deg)}
+.cover-title strong{color:#934c31}
+.stickers{display:flex;gap:11px;margin-bottom:20px}
+.result-sticker{width:53px;height:53px;border-radius:16px;font-size:26px;transform:rotate(-9deg)}
+.result-sticker + .result-sticker{background:#edded0;transform:rotate(10deg)}
+button{font:inherit;border:1px solid #dcc2ad;background:#fffaf3;color:inherit;border-radius:12px;padding:10px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid #8b492c;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+.primary{background:#793f29;color:white;border-color:#793f29;font-weight:700}
+.options{display:grid;gap:9px;margin:16px 0}
+.choice{text-align:left;display:flex;gap:12px}
+.choice[aria-pressed=true]{background:#eed8c5;border-color:#875338}
+.letter{font-weight:700;color:#793f29}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:22px}
+progress{display:block;width:100%;height:9px;accent-color:#8b5034;margin:5px 0 24px}
+.panel,blockquote{background:#f3e4d5;border-radius:16px;padding:16px;margin:14px 0}
+.panel p:last-child{margin-bottom:0}
+.preview{display:block;width:100%;max-width:420px;margin:16px auto 6px;border-radius:16px}
+</style>
+<main><article id="screen"></article></main>
+<script>
+"use strict";
+const questions = [
+  ["周六突然空出两小时，你最愿意先做哪件事？", ["找出三件用不上的东西，查同款卖多少钱，挑一件拍照挂出去。","把自己一直在用的预算表整理一下，做成别人拿到就能填的版本。","接个小需求，用自己会的工具帮人把一页简历排清楚。","做两款不同颜色的小挂件，看看朋友更想把哪一个带走。"], [0,1,2,3]],
+  ["你想试试赚到第一笔小收入。哪件事最容易让你动起来？", ["找一家喜欢的街角小店，试做一套店主可以直接发的照片。","挑一个自己熟悉的产品，拍条讲清楚什么人用起来最顺的短视频。","把三款同类商品摆在一起，测出差别，再推荐适合朋友的那款。","帮附近熟人跑一次取送，把时间、路线和交接都安排明白。"], [4,5,6,7]],
+  ["哪种事得到认可后，你最愿意再做十遍？", ["把同一份好用的表做成多个版本，让不同的人都能直接上手。","反复打磨一件小物，试材质、配色和包装。","给不同的小店整理素材，找出最能体现各家特色的照片。","去不同场合实际体验一个产品，把用起来的变化讲给别人听。"], [1,3,4,5]],
+  ["哪条反馈最让你觉得，这笔生意做得值？", ["找了好久这个旧款，你拍得清楚，收到也跟描述一样。","我卡在这儿半天了，你按需求改完，我马上就能交。","看完你的对比，我才知道便宜那款更适合我。","我临时走不开，多亏你按约定时间帮我办妥了。"], [0,2,6,7]],
+  ["如果总有一项琐事躲不开，你最能接受哪项？", ["补拍细节，回答成色问题，再约时间寄出。","解释文件怎么打开、哪些地方能修改。","跟店主确认拍摄时间、出图风格和交付数量。","核对商品规格，发现写错或下架时及时更新对比内容。"], [0,1,4,6]],
+  ["连续忙了一周，你还愿意留一点时间做哪种事？", ["集中半小时，把一笔改图或排版小单收尾。","安安静静做一批小物，顺便试一种新配色。","把这周记录下来的体验剪成一条内容，发出去看看反馈。","到附近完成一项约好的服务，做完当场确认。"], [2,3,5,7]],
+  ["未来一个月，你每周通常能拿出多少时间？", ["不到 2 小时，而且经常是零碎时间。","2–4 小时，主要在几个晚上。","超过 4 小时、最多 6 小时，周末有一段完整时间。","超过 6 小时，能提前约好固定时段。"]],
+  ["第一轮试做，你愿意承担多少新增支出？", ["0 元，先用手上已有的东西。","1–50 元，可以买一点材料或付邮费。","51–200 元，愿意为一个小样花钱。","200 元以上，但希望先看到有人愿意买。"]],
+  ["你手上已经有哪些能拿来试水的东西？", ["有几件适合转卖的闲置。","有原创的表格、清单或模板。","有能独立交付的技能，比如排版、修图或剪辑。","有手工工具和材料，或做过小样。","有能展示的照片、视频、测评或内容样稿。","有熟悉的社区、潜在同城客户，或可预约的线下时段。","暂时想不到，想先做个样品。"]],
+  ["下面哪种经营方式，你目前最想避开？", ["打包、寄件，处理实物交接。","经常和客户确认需求、按反馈修改。","定期公开发笔记或视频。","到线下见面，按约定时间到场。","暂时都可以先试试。"]]
+];
+// Each result records its existing resources and the ways it is typically delivered.
+const cards = [
+  ["闲置翻新掌柜","二手闲置转卖","你愿意查价、拍细节，也能把旧东西的成色和用途交代清楚。","挑三件闲置，查同类价格，选一件挂出去，记录买家最常问什么。","补拍细节、议价、打包和交接。","我家的闲置，可能是别人找了好久的东西。",[0],[0],"先列出家里可能闲置的物品，查一件同类商品的成交价格。"],
+  ["数字模板店主","原创数字产品","你习惯把做过一遍的事整理成下次还能用的东西。","挑一张原创表格或清单，删掉个人信息，加上示例，请三个人试用。","解释文件怎么打开、哪些地方能改，以及软件是否兼容。","别人做完就关电脑，我顺手做成了模板。",[1],[],"为自己最近遇到的一个重复问题，做一页最简单的清单。"],
+  ["技能接单小队","排版、修图或剪辑接单","你喜欢任务说得清清楚楚，交付时能看出具体改好了什么。","选一个能独立完成的小活，做一组前后对比图，写清交付范围和修改次数。","确认交付标准，处理反馈，遇到新增需求时重新谈范围。","你把卡住的那一步发给我，我看看能不能帮上忙。",[2],[1],"挑一个你熟悉的工具，用自己的素材做一份前后对比。"],
+  ["周末手作摊主","小批量手作","你享受把材料做成一件实物，也愿意为一点手感或配色反复调整。","做两三件同系列样品，记下材料和工时，看看哪款有人愿意预订。","重复做同款、保持成品一致，给每单留出制作和打包时间。","我本来只想做一个，后来开始算做三个要多久。",[3],[0],"先画两款草图，问问别人会选哪款，再决定要不要打样。"],
+  ["小店内容搭子","给本地商家做图文或视频","你容易注意到哪扇窗边好拍，哪样招牌商品值得拍近一点。","在允许拍摄的场景做三张照片和一段短视频，写成一份样例交付清单。","约时间、确认风格，在店里忙的时候找合适的拍摄窗口。","别人路过一家小店，我已经想好它的第一条视频了。",[2,4],[1,3],"用家里的一件物品拍三张不同用途的商品样图。"],
+  ["体验内容创作者","真实体验与教程内容","你会注意到体验里最容易被忽略的细节，也有耐心讲清楚怎么用。","拿一件用熟的东西，记录使用场景、解决的问题和一处不便，做一条内容。","持续记录、整理素材，根据反馈改进表达。","好不好用，我可以讲到具体是哪一步。",[4],[2],"用手机记下一件熟悉物品的三个使用细节，写成短稿。"],
+  ["好物选品官","对比型内容带货","你愿意比较条件，也喜欢帮别人想清楚哪款更适合自己的用途。","用手边的同类物品做对比，写出三个评价标准，说明每款适合谁。","核实规格、跟进商品变化，正式带货时按平台要求开通权限。","朋友问我该买哪个，我先问他准备怎么用。",[4],[2],"挑一个熟悉的品类，把最该比较的三个指标写下来。"],
+  ["社区帮忙搭子","同城预约服务","你愿意在约好的时间出现，把一件具体的事做完并确认交接。","从熟人需求里选一项能完成的服务，写清范围、可约时间和完工确认方式。","计算来回路程、处理临时改约、按时交接。","你走不开，我刚好在附近。这件事我能帮你办。",[5],[3],"先问一位熟人最近有没有需要帮忙的具体小事，记下所需时间。"]
+];
+
+const stickers = [
+  ["📦","🏷️"],["📋","✏️"],["💻","🛠️"],["🧵","🎀"],
+  ["📷","🏪"],["🎬","💡"],["🔎","🛒"],["🚲","📍"]
+];
+
+function recommend(answers) {
+  const picks = answers.slice(0,6).map(([choice], i) => questions[i][2][choice]);
+  const [[time],[budget],resources,avoid] = answers.slice(6);
+  const ranked = cards.map((card,id) => ({
+    id, score:picks.filter(p => p === id).length,
+    ready:card[6].some(resource => resources.includes(resource)),
+    conflicts:card[7].filter(method => avoid.includes(method)).length,
+    priority:picks[4] === id ? 2 : Number(picks[5] === id)
+  })).sort((a,b) => b.score-a.score || Number(b.ready)-Number(a.ready)
+    || b.priority-a.priority || picks.indexOf(a.id)-picks.indexOf(b.id) || a.id-b.id);
+  const suitable = ranked.filter(item => item.score > 0 && item.conflicts === 0);
+  const main = suitable.find(item => !(budget === 0 && item.id === 3 && !item.ready))
+    ?? suitable[0] ?? ranked.find(item => item.conflicts === 0) ?? ranked[0];
+  const alternate = [...suitable,...ranked].find(item => item.id !== main.id);
+  const smallStep = item => time < 2 || !item.ready || item.conflicts > 0;
+  return {main, alternate, favorite:ranked[0], smallStep};
+}
+
+const screen = document.querySelector("#screen");
+let page = 0;
+let answers = [];
+
+function show(html, focus = true) {
+  screen.innerHTML = html;
+  if (focus) screen.querySelector("h1,h2").focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+
+function home() {
+  show(`<div class="cover" aria-hidden="true"><span class="cover-sticker">🏷️</span><div class="shop"><div class="awning"></div></div><span class="cover-sticker">📦</span></div>
+    <h1 class="cover-title" tabindex="-1">你适合经营<br><strong>哪种小生意？</strong></h1>
+    <p>手上有一点空闲时间，想试试做点自己的小生意？看看你可以先从卖一件东西、接一笔小单，还是做一份能反复卖的作品开始。</p>
+    <p class="muted">10 道题 · 8 种经营方向 · 一项周末试做任务</p>
+    <button class="primary" id="start">开始测试</button>`,false);
+  screen.querySelector("#start").onclick = () => {
+    page = 0;
+    answers = questions.map(() => []);
+    question();
+  };
+}
+
+function question() {
+  const [title, options] = questions[page];
+  const limit = page === 8 ? 3 : page === 9 ? 2 : 1;
+  const last = options.length - 1;
+  const selected = answers[page];
+  show(`<p class="muted">第 ${page+1} / ${questions.length} 题</p>
+    <progress max="${questions.length}" value="${page+1}" aria-label="答题进度"></progress>
+    <h2 tabindex="-1">${title}</h2>
+    <p class="muted">${limit === 1 ? "选一项" : "可多选，最多选 " + limit + " 项"}</p>
+    <div class="options">${options.map((option,i) => `<button class="choice" aria-pressed="${selected.includes(i)}"><span class="letter">${"ABCDEFG"[i]}</span>${option}</button>`).join("")}</div>
+    <p class="muted" id="hint" aria-live="polite"></p>
+    <div class="actions"><button id="back">${page ? "上一题" : "返回首页"}</button>
+    <button id="next" class="primary" ${selected.length ? "" : "disabled"}>${page === 9 ? "查看结果" : "下一题"}</button></div>`);
+  const buttons = [...screen.querySelectorAll(".choice")];
+  const next = screen.querySelector("#next");
+  const hint = screen.querySelector("#hint");
+  buttons.forEach((button,i) => button.onclick = () => {
+    hint.textContent = "";
+    if (limit === 1) selected.splice(0,selected.length,i);
+    else if (selected.includes(i)) selected.splice(selected.indexOf(i),1);
+    else if (i === last) selected.splice(0,selected.length,i);
+    else {
+      if (selected.includes(last)) selected.length = 0;
+      if (selected.length < limit) selected.push(i);
+      else hint.textContent = "已达到上限，取消一项后可继续选择。";
+    }
+    buttons.forEach((choice,j) => choice.setAttribute("aria-pressed",selected.includes(j)));
+    next.disabled = !selected.length;
+  });
+  screen.querySelector("#back").onclick = () => {
+    if (!page) return home();
+    page--;
+    question();
+  };
+  next.onclick = () => {
+    if (!selected.length) return;
+    if (page === questions.length-1) return result();
+    page++;
+    question();
+  };
+}
+
+function result() {
+  const {main,alternate,favorite,smallStep} = recommend(answers);
+  const [name,work,description,task,chore,quote] = cards[main.id];
+  const backup = cards[alternate.id];
+  const artwork = stickers[main.id];
+  show(`<div class="stickers" aria-hidden="true">${artwork.map(icon => `<span class="result-sticker">${icon}</span>`).join("")}</div>
+    <p class="muted">你的起步方向</p><h1 tabindex="-1">${name}</h1><p><strong>${work}</strong></p><p>${description}</p>
+    ${favorite.id !== main.id ? `<p class="muted">你的偏好更接近「${cards[favorite.id][0]}」。结合你现在的资源和经营条件，可以先试上面的方向。</p>` : ""}
+    ${main.conflicts ? '<p class="muted">这个方向涉及你想避开的环节，可以先做样品或验证需求。</p>' : ""}
+    <section class="panel"><h3>周末试一试</h3><p>${smallStep(main) ? cards[main.id][8] : task}</p></section>
+    <h3>实际要做的琐事</h3><p>${chore}</p>
+    <section class="panel"><h3>备选 · ${backup[0]}</h3><p>${backup[1]}${alternate.conflicts ? " · 涉及你想避开的环节" : ""}</p><p>${smallStep(alternate) ? backup[8] : backup[3]}</p></section>
+    <blockquote>「${quote}」</blockquote>
+    <div class="actions"><button id="restart">再测一次</button><button class="primary" id="share">生成分享图</button></div>
+    <div id="preview" aria-live="polite"></div>`);
+  screen.querySelector("#restart").onclick = home;
+  screen.querySelector("#share").onclick = () => share(name,work,quote,artwork);
+}
+
+function share(name,work,quote,artwork) {
+  const target = screen.querySelector("#preview");
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 900;
+    canvas.height = 1200;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#e6c9af";
+    ctx.fillRect(0,0,900,1200);
+    ctx.fillStyle = "#fffaf3";
+    ctx.fillRect(48,48,804,1104);
+    ctx.textAlign = "center";
+    artwork.forEach((icon,i) => {
+      ctx.save();
+      ctx.translate(i ? 544 : 356,219);
+      ctx.rotate(i ? .14 : -.14);
+      ctx.fillStyle = "#d7b295";
+      ctx.fillRect(-60,-52,132,122);
+      ctx.fillStyle = i ? "#edded0" : "#f3ddc8";
+      ctx.fillRect(-66,-61,132,122);
+      ctx.font = '64px "Segoe UI Emoji","Apple Color Emoji",sans-serif';
+      ctx.fillText(icon,0,22);
+      ctx.restore();
+    });
+    ctx.font = "32px sans-serif";
+    ctx.fillStyle = "#735746";
+    ctx.fillText("我的小生意起步方向",450,377);
+    ctx.font = "bold 68px sans-serif";
+    ctx.fillStyle = "#402a20";
+    ctx.fillText(name,450,506);
+    ctx.font = "37px sans-serif";
+    ctx.fillText(work,450,589);
+    const lines = quote.match(/.{1,18}/gu);
+    lines.forEach((line,i) => ctx.fillText(line,450,770+i*62));
+    ctx.font = "30px sans-serif";
+    ctx.fillText("你适合经营哪种小生意？",450,1040);
+    const image = document.createElement("img");
+    image.className = "preview";
+    image.alt = name + "分享图";
+    image.src = canvas.toDataURL("image/png");
+    const hint = document.createElement("p");
+    hint.className = "muted";
+    hint.textContent = "长按图片可保存。";
+    target.replaceChildren(image,hint);
+  } catch {
+    target.textContent = "图片生成失败，请重试或截图保存。";
+  }
+}
+
+home();
+</script>
+</html>
