@@ -40,6 +40,11 @@ progress{display:block;width:100%;height:9px;accent-color:#8b5034;margin:5px 0 2
 .panel,blockquote{background:#f3e4d5;border-radius:16px;padding:16px;margin:14px 0}
 .panel p:last-child{margin-bottom:0}
 .preview{display:block;width:100%;max-width:420px;margin:16px auto 6px;border-radius:16px}
+#access-form{display:grid;gap:10px;max-width:320px}
+#access-code{font:inherit;padding:10px 14px;border:1px solid #dcc2ad;border-radius:12px;background:#fff;color:inherit}
+#access-code:focus-visible{outline:3px solid #8b492c;outline-offset:2px}
+#access-error:empty{display:none}
+#access-error{color:#913a28;margin:0}
 </style>
 <main><article id="screen"></article></main>
 <script>
@@ -99,6 +104,29 @@ function show(html, focus = true) {
   screen.innerHTML = html;
   if (focus) screen.querySelector("h1,h2").focus({preventScroll:true});
   window.scrollTo(0,0);
+}
+
+function access() {
+  show(`<h1 tabindex="-1">输入验证码</h1><p>验证后即可开始小生意测试。</p>
+    <form id="access-form">
+      <label for="access-code">验证码</label>
+      <input id="access-code" type="text" inputmode="numeric" maxlength="4" autocomplete="off" required aria-describedby="access-error">
+      <p class="muted" id="access-error" role="alert"></p>
+      <button class="primary" type="submit">验证并进入</button>
+    </form>`, false);
+  const input = screen.querySelector("#access-code");
+  const error = screen.querySelector("#access-error");
+  screen.querySelector("#access-form").onsubmit = event => {
+    event.preventDefault();
+    if (input.value.trim() === "5738") return home();
+    input.setAttribute("aria-invalid", "true");
+    error.textContent = "验证码不正确，请重新输入。";
+    input.focus();
+  };
+  input.oninput = () => {
+    input.removeAttribute("aria-invalid");
+    error.textContent = "";
+  };
 }
 
 function home() {
@@ -224,6 +252,6 @@ function share(name,work,quote,artwork) {
   }
 }
 
-home();
+access();
 </script>
 </html>
